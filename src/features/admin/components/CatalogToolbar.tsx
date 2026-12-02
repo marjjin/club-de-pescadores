@@ -38,17 +38,17 @@ export function CatalogToolbar({
   const text = copy[kind]
   return (
     <div className="border-b border-navy-900/10 p-4 sm:px-6">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <form
           role="search"
           aria-label={text.form}
-          className="flex min-w-0 flex-1 flex-wrap gap-2"
+          className="flex min-w-0 flex-1 gap-2"
           onSubmit={(event) => {
             event.preventDefault()
             onSearch(search)
           }}
         >
-          <div className="relative min-w-40 flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search
               size={17}
               aria-hidden="true"
@@ -78,7 +78,11 @@ export function CatalogToolbar({
               </button>
             )}
           </div>
-          <button type="submit" disabled={busy} className={secondaryClass}>
+          <button
+            type="submit"
+            disabled={busy}
+            className={`${secondaryClass} shrink-0`}
+          >
             Buscar
           </button>
         </form>
@@ -86,7 +90,7 @@ export function CatalogToolbar({
           type="button"
           disabled={busy}
           onClick={onRefresh}
-          className={secondaryClass}
+          className={`${secondaryClass} self-start sm:self-auto`}
         >
           <RefreshCw
             size={16}
