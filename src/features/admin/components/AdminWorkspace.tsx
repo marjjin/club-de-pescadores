@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { lazy, Suspense, useId } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { LogOut, Menu } from 'lucide-react'
@@ -18,9 +18,16 @@ import { TournamentWorkspace } from './tournaments/TournamentWorkspace'
 import { FacilitiesSection } from './facilities/FacilitiesSection'
 import { FeesSection } from './fees/FeesSection'
 import { NewNewsRoute } from './news-editor/NewNewsRoute'
-import { Feedback, SectionHeading } from './ui'
+import { Feedback, Loading, SectionHeading } from './ui'
 import { roleLabel } from '../user-access'
 import { sectionPermissions, useAccess } from '../hooks/useAccess'
+
+// The guide's text and screenshot list load only when someone opens it.
+const GuideSection = lazy(() =>
+  import('./guide/GuideSection').then((module) => ({
+    default: module.GuideSection,
+  })),
+)
 
 export function AdminWorkspace({
   userId,
@@ -195,6 +202,14 @@ export function AdminWorkspace({
             <Route
               path="cuenta"
               element={<AccountSection email={email} roles={roles} />}
+            />
+            <Route
+              path="guia/*"
+              element={
+                <Suspense fallback={<Loading />}>
+                  <GuideSection />
+                </Suspense>
+              }
             />
             <Route
               path="*"

@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import {
   ArrowUpRight,
+  BookOpen,
   Building2,
   Camera,
   CalendarDays,
@@ -81,6 +82,7 @@ const links = [
     permission: sectionPermissions.actividad,
   },
   { path: '/admin/cuenta', label: 'Mi cuenta', icon: UserRound },
+  { path: '/admin/guia', label: 'Guía de uso', icon: BookOpen },
 ]
 
 export function AdminNavigation({
