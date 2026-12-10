@@ -176,12 +176,16 @@ const missingTitles = {
   annual: 'Tabla anual no disponible',
 }
 
-async function page(kind, id, origin, config, fetchImpl, now) {
-  const templateResponse = await fetchImpl(`${origin}/_app.html`, {
+async function fetchTemplate(origin, fetchImpl) {
+  const response = await fetchImpl(`${origin}/_app.html`, {
     signal: AbortSignal.timeout(4000),
   })
-  if (!templateResponse.ok) throw new Error('No se pudo leer la plantilla.')
-  const template = await templateResponse.text()
+  if (!response.ok) throw new Error('No se pudo leer la plantilla.')
+  return response.text()
+}
+
+async function page(kind, id, loadTemplate, config, fetchImpl, now) {
+  const template = await loadTemplate()
   let head
   try {
     head = UUID.test(id)
@@ -272,11 +276,16 @@ async function sitemap(config, fetchImpl, now) {
   }
 }
 
-/** Pure entry point, tested without Vercel: returns status, headers and body. */
+/**
+ * Pure entry point, tested without a host: returns status, headers and body. On Vercel
+ * the page template is fetched from the requesting origin; a host that can read its own
+ * files (Cloudflare Pages) passes loadTemplate instead, and origin is not used.
+ */
 export async function respond({
   kind,
   id = '',
   origin,
+  loadTemplate,
   env = process.env,
   fetchImpl = fetch,
   now = new Date(),
@@ -289,7 +298,8 @@ export async function respond({
     return await page(
       kind,
       String(id),
-      templateOrigin(origin, config, env),
+      loadTemplate ??
+        (() => fetchTemplate(templateOrigin(origin, config, env), fetchImpl)),
       config,
       fetchImpl,
       now,

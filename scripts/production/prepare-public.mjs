@@ -9,6 +9,11 @@ import {
   headTags,
 } from '../../src/shared/seo/head.mjs'
 import { PAGES } from '../../src/shared/seo/pages.mjs'
+import {
+  pagesHeadersFile,
+  pagesRedirectsFile,
+  securityHeaders,
+} from '../../server/security-headers.mjs'
 import { productionConfig } from './config.mjs'
 
 const { siteUrl, url } = productionConfig()
@@ -91,7 +96,7 @@ const section = (meta, name) =>
     ],
   })
 
-// The bare template serves the panel and is the base the Vercel function fills in.
+// The bare template serves the panel and is the base the SEO function fills in.
 await writeFile('dist/_app.html', template)
 await writeFile(
   'dist/index.html',
@@ -136,14 +141,20 @@ await sharp('src/shared/assets/images/logo-384.webp')
   .png()
   .toFile('dist/logo.png')
 
-// The tracked Vercel configuration must allow the Supabase origin.
+// Cloudflare Pages reads its routes and headers from these two files in the output.
+await writeFile('dist/_headers', pagesHeadersFile(url))
+await writeFile('dist/_redirects', pagesRedirectsFile())
+
+// While both hosts deploy this repository, Vercel must send the very same CSP.
 const vercel = JSON.parse(await readFile('vercel.json', 'utf8'))
 const csp =
   vercel.routes
     ?.map((route) => route.headers?.['Content-Security-Policy'])
     .find(Boolean) ?? ''
-if (!csp.includes(new URL(url).origin) || !csp.includes("script-src 'self'")) {
-  throw new Error('Vercel CSP does not match the Supabase origin.')
+if (csp !== securityHeaders(url)['Content-Security-Policy']) {
+  throw new Error(
+    'The Vercel CSP differs from server/security-headers.mjs or the Supabase origin.',
+  )
 }
 for (const file of [
   'dist/index.html',
@@ -160,7 +171,7 @@ for (const file of [
     throw new Error(`${file} perdió el script de la aplicación.`)
 }
 console.log(
-  'Generated per-page HTML, 404 page, robots, social image and logo; Vercel CSP matches.',
+  'Generated per-page HTML, 404 page, robots, social image, logo and Cloudflare _headers/_redirects; Vercel CSP matches.',
 )
 // The rendered pages leave query-cache timers behind; nothing else is pending.
 process.exit(0)

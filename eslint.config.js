@@ -13,6 +13,7 @@ export default defineConfig([
     'coverage',
     'playwright-report',
     'test-results',
+    '.wrangler',
   ]),
   {
     files: ['**/*.{ts,tsx}'],
@@ -53,6 +54,18 @@ export default defineConfig([
     languageOptions: {
       globals: globals.node,
     },
+  },
+  {
+    // Cloudflare Pages Functions run on Workers: web APIs, no Node built-ins.
+    files: ['server/**/*.mjs', 'functions/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: { ...globals.serviceworker, console: 'readonly' },
+    },
+  },
+  {
+    files: ['server/**/*.test.mjs'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['supabase/functions/**/*.ts'],

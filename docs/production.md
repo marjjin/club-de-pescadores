@@ -1,5 +1,9 @@
 # Publicación en Vercel
 
+> **Mudanza en curso a Cloudflare Pages.** El DNS ya está en Cloudflare y el repositorio genera `_headers`, `_redirects` y las funciones de `functions/` para Pages. Mientras el dominio siga apuntando a Vercel, este documento describe el sitio en producción. Ver [la decisión 0022](decisions/0022-cloudflare-pages-hosting.md).
+>
+> En Cloudflare Pages: comando de build `npm run build`, salida `dist`, Node 24. Cargar las variables `VITE_*` en **Production** y en **Preview**. Para probar localmente: `npm run build` y `npx wrangler pages dev dist --binding VITE_SITE_URL=… --binding VITE_SUPABASE_URL=… --binding VITE_SUPABASE_PUBLISHABLE_KEY=…`.
+
 Destino confirmado: https://www.clubdepescadores.com/ (el dominio de Vercel redirige al propio).
 
 La configuración de este repositorio prepara el sitio público. Un build local aprobado no implica que el esquema remoto exista o que Vercel ya haya recibido esta versión.

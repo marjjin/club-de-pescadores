@@ -102,10 +102,9 @@ export default function PrivacyPage() {
           </p>
           <ul className={list}>
             <li>Supabase: base de datos y archivos de fotos y videos.</li>
-            <li>Vercel: alojamiento del sitio.</li>
             <li>
-              Cloudflare: verificación contra robots en el ingreso al panel de
-              administración.
+              Cloudflare: alojamiento del sitio y verificación contra robots en
+              el ingreso al panel de administración.
             </li>
             <li>Resend: correos de acceso al panel de administración.</li>
           </ul>
